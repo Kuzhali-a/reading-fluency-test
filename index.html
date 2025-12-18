@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Reading Fluency Test</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4fbff;
+      text-align: center;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 28px;
+    }
+    .box {
+      max-width: 500px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+    }
+    input, select, button {
+      font-size: 22px;
+      padding: 12px;
+      width: 100%;
+      margin-top: 15px;
+    }
+    .word {
+      font-size: 40px;
+      margin: 30px 0;
+    }
+    .mic {
+      font-size: 28px;
+      background: #ff5252;
+      color: white;
+      border: none;
+      border-radius: 50px;
+    }
+    .hidden {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="box" id="startBox">
+  <h1>Reading Test</h1>
+  <input id="name" placeholder="Student Name">
+  <input id="class" placeholder="Class">
+  <button onclick="startTest()">Start</button>
+</div>
+
+<div class="box hidden" id="testBox">
+  <div class="word" id="word"></div>
+  <button class="mic" onclick="startListening()">🎤 Tap & Read</button>
+  <p id="result"></p>
+  <button onclick="nextWord()">Next</button>
+</div>
+
+<script>
+const words = [
+  "hex","zip","lamp","pond",
+  "trip","grin","shin",
+  "rope","late",
+  "rail","week","boat",
+  "thunder","delicious","investment"
+];
+
+let index = 0;
+let score = 0;
+
+const SpeechRecognition =
+  window.SpeechRecognition || window.webkitSpeechRecognition;
+const recognition = new SpeechRecognition();
+
+recognition.lang = "en-IN";
+
+function startTest() {
+  document.getElementById("startBox").classList.add("hidden");
+  document.getElementById("testBox").classList.remove("hidden");
+  showWord();
+}
+
+function showWord() {
+  document.getElementById("word").innerText = words[index];
+  document.getElementById("result").innerText = "";
+}
+
+function startListening() {
+  recognition.start();
+}
+
+recognition.onresult = function(event) {
+  const spoken = event.results[0][0].transcript.toLowerCase().trim();
+  const target = words[index];
+
+  if (spoken === target) {
+    score++;
+    document.getElementById("result").innerText = "Correct ✔️";
+  } else {
+    document.getElementById("result").innerText =
+      "You said: " + spoken;
+  }
+};
+
+function nextWord() {
+  index++;
+  if (index < words.length) {
+    showWord();
+  } else {
+    document.getElementById("testBox").innerHTML =
+      "<h2>Test Complete</h2><p>Score: " + score + "</p>";
+  }
+}
+</script>
+
+</body>
+</html>
